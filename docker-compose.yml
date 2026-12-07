@@ -1,0 +1,63 @@
+x-app: &app
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  stop_grace_period: 35s
+  depends_on:
+    postgres: { condition: service_healthy }
+  environment: &env
+    DATABASE_URL: postgres://stk:${POSTGRES_PASSWORD}@postgres:5432/stk
+    USER_HASH_SALT: ${USER_HASH_SALT:?set USER_HASH_SALT in .env}
+    SESSION_IDLE_MS: ${SESSION_IDLE_MS:-1800000}
+    INGEST_RATE_LIMIT_PER_MINUTE: ${INGEST_RATE_LIMIT_PER_MINUTE:-6000}
+    RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+    LINEAR_API_KEY: ${LINEAR_API_KEY:-}
+    JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+    JIRA_EMAIL: ${JIRA_EMAIL:-}
+    JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-4}
+    CORS_ORIGINS: ${CORS_ORIGINS:-}
+    SENTRY_DSN: ${SENTRY_DSN:-}
+    APP_ENV: ${APP_ENV:-development}
+    GIT_SHA: ${GIT_SHA:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: stk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: stk
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stk"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    ports: ["3000:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 10s
+
+  worker:
+    <<: *app
+    command: ["node", "dist/worker.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9091/healthz"]
+      interval: 30s
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    volumes: ["./ops/prometheus:/etc/prometheus:ro"]
+    ports: ["9090:9090"]
+    depends_on: [api, worker]
+
+volumes:
+  pgdata:
