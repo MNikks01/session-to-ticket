@@ -42,10 +42,7 @@ groups:
         expr: job_queue_backlog > 2000
         for: 15m
         labels: { severity: warning }
-        annotations:
-          {
-            summary: "{{ $labels.queue }} backlog has stayed high for 15 minutes; add workers or raise WORKER_CONCURRENCY ",
-          }
+        annotations: { summary: "{{ $labels.queue }} backlog has stayed high for 15 minutes; add workers or raise WORKER_CONCURRENCY " }
       - alert: TicketsFailing
         expr: tickets:failure_ratio_1h > 0.1
         for: 30m

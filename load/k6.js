@@ -33,13 +33,22 @@ function events(seq) {
       ? { type: 3, timestamp: t + i * 40, data: { source: 2, type: 2, id: 10 + (i % 7), x: 10 * i, y: 300 } }
       : i % 3 === 1
         ? { type: 3, timestamp: t + i * 40, data: { source: 5, id: 20, text: "x".repeat(i) } }
-        : { type: 3, timestamp: t + i * 40, data: { source: 0, adds: [], removes: [], texts: [{ id: 30, value: `${seq}` }], attributes: [] } },
+        : {
+            type: 3,
+            timestamp: t + i * 40,
+            data: { source: 0, adds: [], removes: [], texts: [{ id: 30, value: `${seq}` }], attributes: [] },
+          },
   );
 }
 
 export function ingest(data) {
   const n = __ITER;
-  const body = { sessionId: `k6-${__VU}-${Math.floor(n / CHUNKS)}-sess`, seq: n % CHUNKS, events: events(n), end: n % CHUNKS === CHUNKS - 1 };
+  const body = {
+    sessionId: `k6-${__VU}-${Math.floor(n / CHUNKS)}-sess`,
+    seq: n % CHUNKS,
+    events: events(n),
+    end: n % CHUNKS === CHUNKS - 1,
+  };
   const res = http.post(`${BASE}/v1/ingest`, JSON.stringify(body), {
     headers: { authorization: `Bearer ${data.ingestKey}`, "content-type": "application/json" },
   });
