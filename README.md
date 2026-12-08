@@ -14,7 +14,7 @@ Turns session recordings into bug tickets. The browser streams rrweb events in; 
 - **Threshold:** a project files a ticket only once `minSessions` sessions hit the bug, to keep one-off noise out of the tracker.
 - **Tickets:** a title, summary, steps to reproduce, expected and actual behavior and severity. Claude writes them with structured output; without a key, or if the model fails, a template writes them. Linear gets Markdown with everything from the page escaped; Jira gets Atlassian Document Format.
 - **Idempotent filing:** Linear issues are created under a UUID derived from the bug, so a retry finds the first one. Jira issues carry a per-bug label, searched before creating.
-- **No tracker:** a project with `tracker: none`, or one this deployment has no credentials for, gets drafts readable through the API.
+- **No tracker:** a project with `"tracker": {"type": "none"}`, or one this deployment has no credentials for, gets drafts readable through the API.
 
 | Endpoint                                 | Auth              | Purpose                                                                       |
 | ---------------------------------------- | ----------------- | ----------------------------------------------------------------------------- |
