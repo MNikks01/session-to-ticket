@@ -9,7 +9,7 @@ updates:
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: docker
-    directories: [/apps/api, /apps/web]
+    directory: /
     schedule: { interval: weekly }
     # Stay on the Node LTS line; odd majors are short-lived.
     ignore:
