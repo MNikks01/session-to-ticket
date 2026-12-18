@@ -2,6 +2,8 @@
 
 Turns session recordings into bug tickets. The browser streams rrweb events in; a worker reads each finished session, finds the moments users hit a bug (rage clicks, dead clicks, JavaScript errors, failed requests), groups them across sessions, and files one Linear or Jira ticket per bug with the steps that led to it. Claude writes the ticket when a key is set.
 
+![session-to-ticket demo](docs/demo.gif)
+
 ## Features
 
 - **Ingest:** `POST /v1/ingest` takes rrweb event chunks `{sessionId, seq, events, userId?, end?}` with the project's public ingest key. The key is write-only, a retried chunk is stored once, and a session is analyzed when its last chunk says `end` or after `SESSION_IDLE_MS` without chunks.
