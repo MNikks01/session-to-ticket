@@ -20,7 +20,11 @@ const app = buildApp({
   trackers: trackers(config),
   isShuttingDown: () => isShuttingDown(),
 });
-const server = app.listen(config.PORT, config.HOST, () => log.info({ port: config.PORT, env: config.APP_ENV }, "listening"));
+const server = app.listen(config.PORT, config.HOST, (err) => {
+  // Express 5 hands a failed listen to this callback instead of throwing.
+  if (err) throw err;
+  log.info({ port: config.PORT, env: config.APP_ENV }, "listening");
+});
 applyServerTimeouts(server);
 
 ({ isShuttingDown } = installShutdown(log, config.SHUTDOWN_TIMEOUT_MS, [
